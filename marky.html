@@ -1,0 +1,1311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>3D Runner — Enhanced with Levels & Settings</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Animated background */
+    body {
+      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ========== MENU SYSTEM ========== */
+    .screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+      background: rgba(0, 0, 0, 0.4);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .menu-container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .menu-title {
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 30px;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .menu-section {
+      margin-bottom: 25px;
+    }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .level-btn {
+      padding: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .level-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .level-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .level-info {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toggle-label {
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .toggle-switch {
+      width: 56px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-switch.active {
+      background: rgba(102, 126, 234, 0.8);
+      border-color: rgba(102, 126, 234, 0.6);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #fff;
+      border-radius: 12px;
+      top: 2px;
+      left: 2px;
+      transition: left 0.3s ease;
+    }
+
+    .toggle-switch.active::after {
+      left: 26px;
+    }
+
+    .quality-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .quality-btn {
+      padding: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .quality-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .quality-btn.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    /* ========== GAME UI ========== */
+    #hud {
+      position: absolute;
+      z-index: 20;
+      top: 12px;
+      left: 12px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    #title {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: inline-block;
+    }
+
+    #score {
+      font-size: 18px;
+      margin-bottom: 6px;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    #best-score {
+      font-size: 14px;
+      opacity: 0.9;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 6px 10px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    #level-display {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(102, 126, 234, 0.4);
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      font-size: 14px;
+    }
+
+    .pause-btn {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      z-index: 19;
+      pointer-events: auto;
+      transition: all 0.3s ease;
+      display: none;
+    }
+
+    .pause-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: scale(1.1);
+    }
+
+    #gameOver {
+      margin-top: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 8px;
+      display: inline-block;
+      pointer-events: auto;
+    }
+
+    #gameOverText {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ========== CONTROLLER ========== */
+    #controller {
+      position: absolute;
+      z-index: 21;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #222;
+      font-weight: 700;
+      font-size: 20px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: none;
+      transition: all 0.2s ease;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .ctrl-btn:active {
+      transform: translateY(2px);
+    }
+
+    .ctrl-btn.jump {
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      width: 86px;
+      height: 86px;
+      font-size: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .ctrl-btn.jump:active {
+      transform: scale(0.95);
+    }
+
+    @media (max-width: 768px) {
+      .menu-container {
+        padding: 30px 20px;
+      }
+
+      .menu-title {
+        font-size: 28px;
+        margin-bottom: 20px;
+      }
+
+      .button-group {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      #title {
+        font-size: 18px;
+      }
+
+      .menu-container {
+        padding: 24px 16px;
+        max-width: 95%;
+      }
+
+      .level-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      #message {
+        display: none;
+      }
+
+      .ctrl-btn {
+        width: 56px;
+        height: 56px;
+      }
+
+      .ctrl-btn.jump {
+        width: 72px;
+        height: 72px;
+      }
+
+      #level-display {
+        font-size: 12px;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+
+  <!-- Three.js from CDN -->
+  <script src="https://unpkg.com/three@0.156.0/build/three.min.js"></script>
+</head>
+<body>
+  <!-- Main Menu -->
+  <div id="mainMenu" class="screen active">
+    <div class="menu-container">
+      <div class="menu-title">🏃 3D Runner</div>
+
+      <!-- Level Selection -->
+      <div class="menu-section">
+        <div class="section-label">Select Level</div>
+        <div class="level-grid">
+          <button class="level-btn active" data-level="easy">
+            🟢 Easy
+            <div class="level-info">Slow & Relaxed</div>
+          </button>
+          <button class="level-btn" data-level="normal">
+            🟡 Normal
+            <div class="level-info">Standard</div>
+          </button>
+          <button class="level-btn" data-level="hard">
+            🔴 Hard
+            <div class="level-info">Fast Paced</div>
+          </button>
+          <button class="level-btn" data-level="extreme">
+            ⚫ Extreme
+            <div class="level-info">Insane!</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="menu-section">
+        <div class="section-label">Settings</div>
+        
+        <div class="toggle-group" style="margin-bottom: 12px;">
+          <span class="toggle-label">🔊 Sound</span>
+          <div id="soundToggle" class="toggle-switch active"></div>
+        </div>
+
+        <div class="toggle-group" style="margin-bottom: 16px;">
+          <span class="toggle-label">🎵 Music</span>
+          <div id="musicToggle" class="toggle-switch active"></div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div class="section-label" style="margin-bottom: 10px;">Graphics Quality</div>
+          <div class="quality-options">
+            <button class="quality-btn" data-quality="low">Low</button>
+            <button class="quality-btn active" data-quality="medium">Medium</button>
+            <button class="quality-btn" data-quality="high">High</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button class="btn btn-primary" id="playBtn">▶ Play</button>
+        <button class="btn btn-secondary" id="fullscreenBtn">⛶ Fullscreen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Menu -->
+  <div id="settingsMenu" class="screen">
+    <div class="menu-container">
+      <div class="menu-title">⚙ Settings</div>
+
+      <div class="menu-section">
+        <div class="toggle-group" style="margin-bottom: 12px;">
+          <span class="toggle-label">🔊 Sound</span>
+          <div id="soundToggle2" class="toggle-switch active"></div>
+        </div>
+
+        <div class="toggle-group" style="margin-bottom: 16px;">
+          <span class="toggle-label">🎵 Music</span>
+          <div id="musicToggle2" class="toggle-switch active"></div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div class="section-label" style="margin-bottom: 10px;">Graphics Quality</div>
+          <div class="quality-options">
+            <button class="quality-btn" data-quality="low">Low</button>
+            <button class="quality-btn active" data-quality="medium">Medium</button>
+            <button class="quality-btn" data-quality="high">High</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button class="btn btn-primary btn-full" id="resumeBtn">Resume Game</button>
+        <button class="btn btn-secondary btn-full" id="mainMenuBtn">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Menu -->
+  <div id="pauseMenu" class="screen">
+    <div class="menu-container">
+      <div class="menu-title">⏸ Paused</div>
+      <p style="color: #fff; text-align: center; opacity: 0.8; margin-bottom: 24px;">Press ESC to resume</p>
+
+      <div class="button-group">
+        <button class="btn btn-primary btn-full" id="continueBtn">Continue</button>
+        <button class="btn btn-secondary btn-full" id="settingsBtn">Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game HUD -->
+  <div id="hud" class="hidden">
+    <div id="title">🏃 3D Runner</div>
+    <div id="score">Score: 0</div>
+    <div id="best-score">Best: 0</div>
+    <div id="gameOver" class="hidden">
+      <div id="gameOverText">Game Over</div>
+      <button class="btn btn-primary" id="restartBtn" style="margin-top: 10px; width: 100%; pointer-events: auto;">Restart</button>
+    </div>
+  </div>
+
+  <div id="level-display" class="hidden">Level: Easy</div>
+  <button class="pause-btn" id="pauseBtn">⏸</button>
+
+  <div id="controller" class="hidden">
+    <div id="leftBtn" class="ctrl-btn">◀</div>
+    <div id="jumpBtn" class="ctrl-btn jump">⤴</div>
+    <div id="rightBtn" class="ctrl-btn">▶</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <script>
+  // ========== ENHANCED 3D RUNNER WITH LEVELS & SETTINGS ==========
+  (function () {
+    // ===== STATE MANAGEMENT =====
+    const state = {
+      selectedLevel: 'easy',
+      soundEnabled: true,
+      musicEnabled: true,
+      graphicsQuality: 'medium',
+      bestScore: parseInt(localStorage.getItem('bestScore')) || 0,
+      currentScore: 0,
+      running: false,
+      paused: false,
+    };
+
+    // Level configurations
+    const levelConfigs = {
+      easy: { obstacleSpawn: 1600, obstacleSpeed: 0.35, speedIncrease: 0.002 },
+      normal: { obstacleSpawn: 1200, obstacleSpeed: 0.6, speedIncrease: 0.004 },
+      hard: { obstacleSpawn: 800, obstacleSpeed: 1.0, speedIncrease: 0.008 },
+      extreme: { obstacleSpawn: 500, obstacleSpeed: 1.5, speedIncrease: 0.012 },
+    };
+
+    // DOM elements
+    const mainMenuEl = document.getElementById('mainMenu');
+    const settingsMenuEl = document.getElementById('settingsMenu');
+    const pauseMenuEl = document.getElementById('pauseMenu');
+    const hudEl = document.getElementById('hud');
+    const scoreEl = document.getElementById('score');
+    const bestScoreEl = document.getElementById('best-score');
+    const gameOverPanel = document.getElementById('gameOver');
+    const levelDisplayEl = document.getElementById('level-display');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const container = document.getElementById('canvas-container');
+
+    // Buttons
+    const playBtn = document.getElementById('playBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const pauseBtn2 = document.getElementById('pauseBtn');
+    const continueBtn = document.getElementById('continueBtn');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const mainMenuBtn = document.getElementById('mainMenuBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // Level buttons
+    const levelBtns = document.querySelectorAll('.level-btn');
+    const qualityBtns = document.querySelectorAll('.quality-btn');
+    const soundToggles = [document.getElementById('soundToggle'), document.getElementById('soundToggle2')];
+    const musicToggles = [document.getElementById('musicToggle'), document.getElementById('musicToggle2')];
+
+    // Controller
+    const leftBtn = document.getElementById('leftBtn');
+    const rightBtn = document.getElementById('rightBtn');
+    const jumpBtn = document.getElementById('jumpBtn');
+
+    // Three.js
+    let scene, camera, renderer;
+    let playerGroup;
+    let obstacles = [];
+    let lastSpawn = 0, spawnInterval = 1200, obstacleSpeed = 0.6;
+    let lastTime = 0;
+
+    const lanes = [-6, 0, 6];
+    let currentLane = 1, targetX = lanes[currentLane];
+
+    // Jump physics
+    let jumpVelocity = 0, onGround = true;
+    const gravity = -0.035;
+    const baseY = 3.6;
+
+    // Controller state
+    let leftPressed = false, rightPressed = false, jumpPressed = false, lastButtonMoveTime = 0;
+    const joints = { leftArm: null, rightArm: null, leftLeg: null, rightLeg: null };
+
+    // ===== INITIALIZATION =====
+    initSettings();
+    attachMenuEvents();
+    updateBestScore();
+
+    function initSettings() {
+      const saved = JSON.parse(localStorage.getItem('gameSettings')) || {};
+      state.soundEnabled = saved.sound !== false;
+      state.musicEnabled = saved.music !== false;
+      state.graphicsQuality = saved.quality || 'medium';
+
+      updateToggleUI();
+      updateQualityUI();
+    }
+
+    function attachMenuEvents() {
+      // Level selection
+      levelBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          levelBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.selectedLevel = btn.dataset.level;
+        });
+      });
+
+      // Sound toggles
+      soundToggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          state.soundEnabled = !state.soundEnabled;
+          updateToggleUI();
+          playSound('click');
+        });
+      });
+
+      // Music toggles
+      musicToggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+          state.musicEnabled = !state.musicEnabled;
+          updateToggleUI();
+          playSound('click');
+        });
+      });
+
+      // Quality selection
+      qualityBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          qualityBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.graphicsQuality = btn.dataset.quality;
+          saveSettings();
+          updateRendererQuality();
+          playSound('click');
+        });
+      });
+
+      // Main buttons
+      playBtn.addEventListener('click', startGame);
+      fullscreenBtn.addEventListener('click', toggleFullscreen);
+      pauseBtn.addEventListener('click', togglePause);
+      continueBtn.addEventListener('click', togglePause);
+      resumeBtn.addEventListener('click', togglePause);
+      settingsBtn.addEventListener('click', () => {
+        pauseMenuEl.classList.remove('active');
+        settingsMenuEl.classList.add('active');
+      });
+      mainMenuBtn.addEventListener('click', endGameToMenu);
+      restartBtn.addEventListener('click', startGame);
+    }
+
+    function updateToggleUI() {
+      soundToggles.forEach(toggle => {
+        if (state.soundEnabled) toggle.classList.add('active');
+        else toggle.classList.remove('active');
+      });
+      musicToggles.forEach(toggle => {
+        if (state.musicEnabled) toggle.classList.add('active');
+        else toggle.classList.remove('active');
+      });
+    }
+
+    function updateQualityUI() {
+      qualityBtns.forEach(btn => {
+        if (btn.dataset.quality === state.graphicsQuality) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+
+    function saveSettings() {
+      localStorage.setItem('gameSettings', JSON.stringify({
+        sound: state.soundEnabled,
+        music: state.musicEnabled,
+        quality: state.graphicsQuality,
+      }));
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.log(err));
+      } else {
+        document.exitFullscreen();
+      }
+      playSound('click');
+    }
+
+    function togglePause() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      if (state.paused) {
+        pauseMenuEl.classList.add('active');
+      } else {
+        pauseMenuEl.classList.remove('active');
+        settingsMenuEl.classList.remove('active');
+      }
+      playSound('click');
+    }
+
+    function endGameToMenu() {
+      state.running = false;
+      state.paused = false;
+      pauseMenuEl.classList.remove('active');
+      settingsMenuEl.classList.remove('active');
+      mainMenuEl.classList.add('active');
+      hudEl.classList.add('hidden');
+      levelDisplayEl.classList.add('hidden');
+      pauseBtn.style.display = 'none';
+      document.getElementById('controller').classList.add('hidden');
+    }
+
+    function updateBestScore() {
+      state.bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
+      bestScoreEl.textContent = `Best: ${state.bestScore}`;
+    }
+
+    // ===== GAME INITIALIZATION =====
+    function init() {
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x667eea, 0.0045);
+
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 11, 26);
+      camera.lookAt(0, 4.5, 0);
+
+      const rendererConfig = {
+        antialias: state.graphicsQuality === 'high',
+        alpha: true,
+      };
+      renderer = new THREE.WebGLRenderer(rendererConfig);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(state.graphicsQuality === 'high' ? window.devicePixelRatio : 1);
+      renderer.setClearColor(0x667eea, 0.1);
+      container.appendChild(renderer.domElement);
+
+      // Lights
+      const ambient = new THREE.HemisphereLight(0xffffff, 0x444444, 0.85);
+      scene.add(ambient);
+      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+      dir.position.set(-5, 10, 5);
+      if (state.graphicsQuality === 'high') {
+        dir.castShadow = true;
+      }
+      scene.add(dir);
+
+      // Ground
+      const groundGeo = new THREE.PlaneGeometry(80, 1000);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0xeedfc7 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.z = -200;
+      scene.add(ground);
+
+      // Player
+      playerGroup = createStylizedHumanoidSmallBody();
+      playerGroup.position.set(targetX, baseY, 10);
+      scene.add(playerGroup);
+
+      addSideWalls();
+      onWindowResize();
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function updateRendererQuality() {
+      if (!renderer) return;
+      renderer.setPixelRatio(state.graphicsQuality === 'high' ? window.devicePixelRatio : 1);
+    }
+
+    // ===== CREATE PLAYER =====
+    function createStylizedHumanoidSmallBody() {
+      const g = new THREE.Group();
+
+      const matSkin = new THREE.MeshStandardMaterial({ color: 0xe6c8a7, roughness: 0.7 });
+      const matHair = new THREE.MeshStandardMaterial({ color: 0x4b2f1c, roughness: 0.8 });
+      const matShirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+      const matPants = new THREE.MeshStandardMaterial({ color: 0x3aa7ff, roughness: 0.85 });
+      const matLeather = new THREE.MeshStandardMaterial({ color: 0x4b2f1c, roughness: 0.7 });
+      const matBelt = new THREE.MeshStandardMaterial({ color: 0x2f2f2f, roughness: 0.6 });
+      const matEye = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
+      const matIris = new THREE.MeshStandardMaterial({ color: 0x5b3b2b, roughness: 0.3 });
+      const matDark = new THREE.MeshStandardMaterial({ color: 0x2d2d2d, roughness: 0.6 });
+
+      // Torso
+      const torsoGeo = new THREE.BoxGeometry(3.6, 5.2, 2.0);
+      const torso = new THREE.Mesh(torsoGeo, matShirt);
+      torso.position.y = 3.0;
+      g.add(torso);
+
+      // Belt
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 0.55, 20), matLeather);
+      belt.rotation.z = Math.PI / 2;
+      belt.position.y = 0.9;
+      g.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.45, 0.45), new THREE.MeshStandardMaterial({ color: 0xbfbfbf }));
+      buckle.position.set(0, 0.9, 0.95);
+      g.add(buckle);
+
+      // Hip
+      const hip = new THREE.Object3D();
+      hip.position.y = 0;
+      g.add(hip);
+
+      // Legs
+      const upperLegGeo = new THREE.CylinderGeometry(0.65, 0.72, 3.6, 12);
+      const leftLegPivot = new THREE.Object3D();
+      leftLegPivot.position.set(-0.75, -0.5, 0);
+      const leftUpper = new THREE.Mesh(upperLegGeo, matPants);
+      leftUpper.position.set(0, -1.9, 0);
+      leftLegPivot.add(leftUpper);
+      hip.add(leftLegPivot);
+
+      const rightLegPivot = new THREE.Object3D();
+      rightLegPivot.position.set(0.75, -0.5, 0);
+      const rightUpper = new THREE.Mesh(upperLegGeo, matPants);
+      rightUpper.position.set(0, -1.9, 0);
+      rightLegPivot.add(rightUpper);
+      hip.add(rightLegPivot);
+
+      joints.leftLeg = leftLegPivot;
+      joints.rightLeg = rightLegPivot;
+
+      // Boots
+      const bootGeo = new THREE.CylinderGeometry(0.9, 1.05, 1.6, 12);
+      const leftBoot = new THREE.Mesh(bootGeo, matLeather);
+      leftBoot.position.set(-0.75, -4.0, 0);
+      g.add(leftBoot);
+      const rightBoot = leftBoot.clone();
+      rightBoot.position.x = 0.75;
+      g.add(rightBoot);
+
+      // Arms
+      const armPivotLeft = new THREE.Object3D();
+      armPivotLeft.position.set(-2.2, 4.4, 0);
+      const upperArmGeo = new THREE.CylinderGeometry(0.36, 0.42, 3.2, 10);
+      const leftUpperArm = new THREE.Mesh(upperArmGeo, matShirt);
+      leftUpperArm.position.set(0, -1.6, 0);
+      armPivotLeft.add(leftUpperArm);
+
+      const leftForearmPivot = new THREE.Object3D();
+      leftForearmPivot.position.set(0, -3.2, 0);
+      const forearmGeo = new THREE.CylinderGeometry(0.34, 0.36, 2.6, 10);
+      const leftFore = new THREE.Mesh(forearmGeo, matSkin);
+      leftFore.position.set(0, -1.3, 0);
+      leftForearmPivot.add(leftFore);
+      armPivotLeft.add(leftForearmPivot);
+
+      const glove = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.5, 0.8, 10), matLeather);
+      glove.position.set(0, -4.6, 0.05);
+      armPivotLeft.add(glove);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), matSkin);
+      hand.position.set(0, -5.0, 0.06);
+      armPivotLeft.add(hand);
+
+      g.add(armPivotLeft);
+
+      const armPivotRight = armPivotLeft.clone();
+      armPivotRight.position.set(2.2, 4.4, 0);
+      g.add(armPivotRight);
+
+      joints.leftArm = armPivotLeft;
+      joints.rightArm = armPivotRight;
+
+      // Head
+      const head = new THREE.Mesh(new THREE.SphereGeometry(1.45, 24, 16), matSkin);
+      head.position.set(0, 7.6, 0.12);
+      head.scale.set(1.25, 1.25, 1.25);
+      g.add(head);
+
+      // Ears
+      const earGeo = new THREE.SphereGeometry(0.28, 12, 10);
+      const leftEar = new THREE.Mesh(earGeo, matSkin);
+      leftEar.position.set(-1.15, 7.3, 0.1);
+      leftEar.scale.set(1, 1, 0.6);
+      g.add(leftEar);
+      const rightEar = leftEar.clone();
+      rightEar.position.x = 1.15;
+      g.add(rightEar);
+
+      // Hair
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(1.5, 18, 12), matHair);
+      hairCap.position.set(0, 8.0, 0.08);
+      hairCap.scale.y = 0.82;
+      g.add(hairCap);
+
+      const hairFront = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 0.8), matHair);
+      hairFront.position.set(0, 8.0, 0.8);
+      hairFront.rotation.x = 0.25;
+      g.add(hairFront);
+
+      // Eyes & features
+      const eyeWhiteGeo = new THREE.SphereGeometry(0.24, 12, 10);
+      const leftEye = new THREE.Mesh(eyeWhiteGeo, matEye);
+      leftEye.scale.set(1, 0.9, 1);
+      leftEye.position.set(-0.35, 7.95, 1.05);
+      g.add(leftEye);
+      const rightEye = leftEye.clone();
+      rightEye.position.x = 0.35;
+      g.add(rightEye);
+
+      const irisGeo = new THREE.SphereGeometry(0.11, 12, 10);
+      const leftIris = new THREE.Mesh(irisGeo, matIris);
+      leftIris.position.set(-0.35, 7.95, 1.16);
+      g.add(leftIris);
+      const rightIris = leftIris.clone();
+      rightIris.position.x = 0.35;
+      g.add(rightIris);
+
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), matDark);
+      pupil.position.set(0, 0, 0.12);
+      leftIris.add(pupil.clone());
+      rightIris.add(pupil.clone());
+
+      // Mouth
+      const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0xd08b7a }));
+      mouth.position.set(0, 7.25, 1.02);
+      g.add(mouth);
+
+      g.scale.set(0.6, 0.6, 0.6);
+      return g;
+    }
+
+    // ===== SIDE WALLS =====
+    function addSideWalls() {
+      const wallGeo = new THREE.BoxGeometry(6, 8, 1000);
+      const wallMat = new THREE.MeshLambertMaterial({ color: 0xd9c9b0 });
+      const left = new THREE.Mesh(wallGeo, wallMat);
+      left.position.set(-20, 4, -200);
+      scene.add(left);
+      const right = left.clone();
+      right.position.x = 20;
+      scene.add(right);
+    }
+
+    // ===== INPUT HANDLING =====
+    function attachGameEvents() {
+      window.addEventListener('keydown', (e) => {
+        if (!state.running) return;
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          togglePause();
+        } else if (e.code === 'ArrowLeft') moveLeft();
+        else if (e.code === 'ArrowRight') moveRight();
+        else if (e.code === 'Space') { e.preventDefault(); tryJump(); }
+      });
+
+      let touchStartX = null;
+      window.addEventListener('touchstart', (e) => {
+        if (!state.running || state.paused) return;
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      window.addEventListener('touchend', (e) => {
+        if (!state.running || state.paused || touchStartX === null) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (dx > 40) moveRight();
+        else if (dx < -40) moveLeft();
+        else tryJump();
+        touchStartX = null;
+      }, { passive: true });
+
+      // Controller buttons
+      leftBtn.addEventListener('pointerdown', () => { leftPressed = true; handleControllerMove('left'); });
+      leftBtn.addEventListener('pointerup', () => { leftPressed = false; });
+      leftBtn.addEventListener('pointercancel', () => { leftPressed = false; });
+
+      rightBtn.addEventListener('pointerdown', () => { rightPressed = true; handleControllerMove('right'); });
+      rightBtn.addEventListener('pointerup', () => { rightPressed = false; });
+      rightBtn.addEventListener('pointercancel', () => { rightPressed = false; });
+
+      jumpBtn.addEventListener('pointerdown', () => { jumpPressed = true; tryJump(); });
+      jumpBtn.addEventListener('pointerup', () => { jumpPressed = false; });
+      jumpBtn.addEventListener('pointercancel', () => { jumpPressed = false; });
+    }
+
+    function handleControllerMove(dir) {
+      const now = performance.now();
+      if (now - lastButtonMoveTime < 220) return;
+      lastButtonMoveTime = now;
+      if (dir === 'left') moveLeft();
+      else moveRight();
+      playSound('move');
+    }
+
+    function moveLeft() { currentLane = Math.max(0, currentLane - 1); targetX = lanes[currentLane]; }
+    function moveRight() { currentLane = Math.min(lanes.length - 1, currentLane + 1); targetX = lanes[currentLane]; }
+    function tryJump() { if (onGround) { jumpVelocity = 0.72; onGround = false; playSound('jump'); } }
+
+    // ===== GAME LOOP =====
+    function startGame() {
+      mainMenuEl.classList.remove('active');
+      settingsMenuEl.classList.remove('active');
+      hudEl.classList.remove('hidden');
+      levelDisplayEl.classList.remove('hidden');
+      pauseBtn.style.display = 'block';
+      document.getElementById('controller').classList.remove('hidden');
+      gameOverPanel.classList.add('hidden');
+
+      // Update level display
+      const levelNames = { easy: 'Easy', normal: 'Normal', hard: 'Hard', extreme: 'Extreme' };
+      levelDisplayEl.textContent = `Level: ${levelNames[state.selectedLevel]}`;
+
+      // Apply level settings
+      const config = levelConfigs[state.selectedLevel];
+      spawnInterval = config.obstacleSpawn;
+      obstacleSpeed = config.obstacleSpeed;
+
+      resetGame();
+      state.running = true;
+      state.paused = false;
+      lastTime = performance.now();
+      attachGameEvents();
+      init();
+      playSound('start');
+      requestAnimationFrame(loop);
+    }
+
+    function resetGame() {
+      obstacles.forEach(o => scene.remove(o.mesh));
+      obstacles = [];
+      lastSpawn = 0;
+      state.currentScore = 0;
+      scoreEl.textContent = 'Score: 0';
+      currentLane = 1;
+      targetX = lanes[currentLane];
+      playerGroup.position.set(targetX, baseY, 10);
+      jumpVelocity = 0;
+      onGround = true;
+    }
+
+    function spawnObstacle() {
+      const sizeX = 3 + Math.random() * 6;
+      const sizeY = 3 + Math.random() * 8;
+      const sizeZ = 3 + Math.random() * 6;
+      const geo = new THREE.BoxGeometry(sizeX, sizeY, sizeZ);
+      const mat = new THREE.MeshStandardMaterial({ color: Math.random() * 0xffffff, roughness: 0.9 });
+      const mesh = new THREE.Mesh(geo, mat);
+      const laneIndex = Math.floor(Math.random() * lanes.length);
+      mesh.position.set(lanes[laneIndex], sizeY / 2, -260);
+      scene.add(mesh);
+      obstacles.push({ mesh, laneIndex, passed: false });
+    }
+
+    let speedIncreaseCounter = 0;
+    function loop(now) {
+      if (!state.running) return;
+      if (state.paused) {
+        requestAnimationFrame(loop);
+        return;
+      }
+
+      const dt = now - lastTime;
+      lastTime = now;
+
+      pollGamepad();
+
+      lastSpawn += dt;
+      if (lastSpawn > spawnInterval) {
+        lastSpawn = 0;
+        spawnObstacle();
+        speedIncreaseCounter++;
+        if (speedIncreaseCounter % 3 === 0) {
+          const config = levelConfigs[state.selectedLevel];
+          obstacleSpeed += config.speedIncrease;
+        }
+      }
+
+      // Lateral smoothing
+      playerGroup.position.x += (targetX - playerGroup.position.x) * 0.2;
+
+      // Jump physics
+      if (!onGround) {
+        jumpVelocity += gravity * (dt / 16.67);
+        playerGroup.position.y += jumpVelocity * (dt / 16.67);
+        if (playerGroup.position.y <= baseY) {
+          playerGroup.position.y = baseY;
+          jumpVelocity = 0;
+          onGround = true;
+        }
+      }
+
+      // Update obstacles & collisions
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.mesh.position.z += obstacleSpeed * (dt / 16.67) * 2.5;
+        if (!o.passed && o.mesh.position.z > playerGroup.position.z + 10) {
+          o.passed = true;
+          state.currentScore += 1;
+          scoreEl.textContent = 'Score: ' + state.currentScore;
+          playSound('score');
+        }
+        if (o.mesh.position.z > 100) {
+          scene.remove(o.mesh);
+          obstacles.splice(i, 1);
+        } else {
+          const box1 = new THREE.Box3().setFromObject(playerGroup);
+          const box2 = new THREE.Box3().setFromObject(o.mesh);
+          if (box1.intersectsBox(box2)) {
+            endGame();
+            return;
+          }
+        }
+      }
+
+      const isWalking = Math.abs(playerGroup.position.x - targetX) > 0.01 || leftPressed || rightPressed;
+      animateHumanoid(now, isWalking);
+
+      camera.position.x += (playerGroup.position.x - camera.position.x) * 0.05;
+      camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.8, playerGroup.position.z - 10);
+
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function animateHumanoid(nowMs, isWalking) {
+      const t = nowMs * 0.002;
+      const walkSpeed = isWalking ? 1.6 : 0.6;
+      const amplitude = isWalking ? 0.45 : 0.08;
+      const angle = Math.sin(t * walkSpeed) * amplitude;
+
+      if (joints.leftArm) joints.leftArm.rotation.x = angle * 0.85;
+      if (joints.rightArm) joints.rightArm.rotation.x = -angle * 0.85;
+      if (joints.leftLeg) joints.leftLeg.rotation.x = -angle * 0.85;
+      if (joints.rightLeg) joints.rightLeg.rotation.x = angle * 0.85;
+
+      if (isWalking && onGround) playerGroup.position.y = baseY + Math.abs(Math.sin(t * walkSpeed)) * 0.08;
+      else if (onGround) playerGroup.position.y = baseY;
+    }
+
+    function endGame() {
+      state.running = false;
+      playSound('gameover');
+      if (state.currentScore > state.bestScore) {
+        state.bestScore = state.currentScore;
+        localStorage.setItem('bestScore', state.bestScore);
+        bestScoreEl.textContent = `Best: ${state.bestScore}`;
+      }
+      gameOverPanel.classList.remove('hidden');
+      saveSettings();
+    }
+
+    function render() { renderer.render(scene, camera); }
+    function onWindowResize() {
+      if (!camera) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function pollGamepad() {
+      const gp = navigator.getGamepads && navigator.getGamepads()[0];
+      if (!gp) return;
+      const axis = gp.axes && gp.axes[0];
+      if (axis !== undefined) {
+        if (axis < -0.6) { if (!leftPressed) { handleControllerMove('left'); leftPressed = true; } } else leftPressed = false;
+        if (axis > 0.6) { if (!rightPressed) { handleControllerMove('right'); rightPressed = true; } } else rightPressed = false;
+      }
+      if (gp.buttons && gp.buttons[0]) {
+        if (gp.buttons[0].pressed) { if (!jumpPressed) { tryJump(); jumpPressed = true; } } else jumpPressed = false;
+      }
+    }
+
+    // ===== SOUND =====
+    function playSound(type) {
+      if (!state.soundEnabled) return;
+      // Simple beep sounds using Web Audio API
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        switch (type) {
+          case 'jump':
+            oscillator.frequency.value = 600;
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.1);
+            break;
+          case 'score':
+            oscillator.frequency.value = 800;
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.15);
+            break;
+          case 'click':
+            oscillator.frequency.value = 500;
+            gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.08);
+            break;
+          case 'gameover':
+            oscillator.frequency.value = 200;
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+            break;
+          case 'start':
+            oscillator.frequency.value = 700;
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+            break;
+        }
+      } catch (e) {
+        // Silently fail if audio context unavailable
+      }
+    }
+
+    window.addEventListener('resize', onWindowResize);
+    window.__runner = { scene, playerGroup, spawnObstacle, state };
+  })();
+  </script>
+</body>
+</html>
