@@ -16,23 +16,18 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Animated background */
     body {
-      background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-      background-size: 400% 400%;
-      animation: gradientShift 15s ease infinite;
-    }
-
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+      background: #1a1a2e;
     }
 
     #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
       width: 100%;
       height: 100%;
       display: block;
+      z-index: 1;
     }
 
     /* ========== MENU SYSTEM ========== */
@@ -47,7 +42,7 @@
       align-items: center;
       justify-content: center;
       backdrop-filter: blur(12px);
-      background: rgba(0, 0, 0, 0.4);
+      background: rgba(0, 0, 0, 0.5);
       animation: fadeIn 0.3s ease-out;
     }
 
@@ -270,7 +265,7 @@
 
     /* ========== GAME UI ========== */
     #hud {
-      position: absolute;
+      position: fixed;
       z-index: 20;
       top: 12px;
       left: 12px;
@@ -309,7 +304,7 @@
     }
 
     #level-display {
-      position: absolute;
+      position: fixed;
       top: 12px;
       right: 12px;
       background: rgba(102, 126, 234, 0.4);
@@ -320,10 +315,11 @@
       font-weight: 600;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
       font-size: 14px;
+      z-index: 20;
     }
 
     .pause-btn {
-      position: absolute;
+      position: fixed;
       bottom: 20px;
       right: 20px;
       width: 50px;
@@ -366,7 +362,7 @@
 
     /* ========== CONTROLLER ========== */
     #controller {
-      position: absolute;
+      position: fixed;
       z-index: 21;
       left: 50%;
       transform: translateX(-50%);
@@ -418,12 +414,10 @@
       .menu-container {
         padding: 30px 20px;
       }
-
       .menu-title {
         font-size: 28px;
         margin-bottom: 20px;
       }
-
       .button-group {
         grid-template-columns: 1fr;
       }
@@ -433,30 +427,21 @@
       #title {
         font-size: 18px;
       }
-
       .menu-container {
         padding: 24px 16px;
         max-width: 95%;
       }
-
       .level-grid {
         grid-template-columns: repeat(2, 1fr);
       }
-
-      #message {
-        display: none;
-      }
-
       .ctrl-btn {
         width: 56px;
         height: 56px;
       }
-
       .ctrl-btn.jump {
         width: 72px;
         height: 72px;
       }
-
       #level-display {
         font-size: 12px;
         padding: 8px 12px;
@@ -468,12 +453,14 @@
   <script src="https://unpkg.com/three@0.156.0/build/three.min.js"></script>
 </head>
 <body>
-  <!-- Main Menu -->
+  <!-- Canvas FIRST (z-index: 1) - behind everything -->
+  <div id="canvas-container"></div>
+
+  <!-- Main Menu (z-index: 100) -->
   <div id="mainMenu" class="screen active">
     <div class="menu-container">
       <div class="menu-title">🏃 3D Runner</div>
 
-      <!-- Level Selection -->
       <div class="menu-section">
         <div class="section-label">Select Level</div>
         <div class="level-grid">
@@ -496,20 +483,16 @@
         </div>
       </div>
 
-      <!-- Settings -->
       <div class="menu-section">
         <div class="section-label">Settings</div>
-        
         <div class="toggle-group" style="margin-bottom: 12px;">
           <span class="toggle-label">🔊 Sound</span>
           <div id="soundToggle" class="toggle-switch active"></div>
         </div>
-
         <div class="toggle-group" style="margin-bottom: 16px;">
           <span class="toggle-label">🎵 Music</span>
           <div id="musicToggle" class="toggle-switch active"></div>
         </div>
-
         <div style="margin-bottom: 16px;">
           <div class="section-label" style="margin-bottom: 10px;">Graphics Quality</div>
           <div class="quality-options">
@@ -520,7 +503,6 @@
         </div>
       </div>
 
-      <!-- Buttons -->
       <div class="button-group">
         <button class="btn btn-primary" id="playBtn">▶ Play</button>
         <button class="btn btn-secondary" id="fullscreenBtn">⛶ Fullscreen</button>
@@ -532,18 +514,15 @@
   <div id="settingsMenu" class="screen">
     <div class="menu-container">
       <div class="menu-title">⚙ Settings</div>
-
       <div class="menu-section">
         <div class="toggle-group" style="margin-bottom: 12px;">
           <span class="toggle-label">🔊 Sound</span>
           <div id="soundToggle2" class="toggle-switch active"></div>
         </div>
-
         <div class="toggle-group" style="margin-bottom: 16px;">
           <span class="toggle-label">🎵 Music</span>
           <div id="musicToggle2" class="toggle-switch active"></div>
         </div>
-
         <div style="margin-bottom: 16px;">
           <div class="section-label" style="margin-bottom: 10px;">Graphics Quality</div>
           <div class="quality-options">
@@ -553,7 +532,6 @@
           </div>
         </div>
       </div>
-
       <div class="button-group">
         <button class="btn btn-primary btn-full" id="resumeBtn">Resume Game</button>
         <button class="btn btn-secondary btn-full" id="mainMenuBtn">Back to Menu</button>
@@ -566,7 +544,6 @@
     <div class="menu-container">
       <div class="menu-title">⏸ Paused</div>
       <p style="color: #fff; text-align: center; opacity: 0.8; margin-bottom: 24px;">Press ESC to resume</p>
-
       <div class="button-group">
         <button class="btn btn-primary btn-full" id="continueBtn">Continue</button>
         <button class="btn btn-secondary btn-full" id="settingsBtn">Settings</button>
@@ -594,12 +571,8 @@
     <div id="rightBtn" class="ctrl-btn">▶</div>
   </div>
 
-  <div id="canvas-container"></div>
-
   <script>
-  // ========== ENHANCED 3D RUNNER WITH LEVELS & SETTINGS ==========
   (function () {
-    // ===== STATE MANAGEMENT =====
     const state = {
       selectedLevel: 'easy',
       soundEnabled: true,
@@ -609,9 +582,9 @@
       currentScore: 0,
       running: false,
       paused: false,
+      inMenu: true,
     };
 
-    // Level configurations
     const levelConfigs = {
       easy: { obstacleSpawn: 1600, obstacleSpeed: 0.35, speedIncrease: 0.002 },
       normal: { obstacleSpawn: 1200, obstacleSpeed: 0.6, speedIncrease: 0.004 },
@@ -619,7 +592,6 @@
       extreme: { obstacleSpawn: 500, obstacleSpeed: 1.5, speedIncrease: 0.012 },
     };
 
-    // DOM elements
     const mainMenuEl = document.getElementById('mainMenu');
     const settingsMenuEl = document.getElementById('settingsMenu');
     const pauseMenuEl = document.getElementById('pauseMenu');
@@ -631,28 +603,23 @@
     const pauseBtn = document.getElementById('pauseBtn');
     const container = document.getElementById('canvas-container');
 
-    // Buttons
     const playBtn = document.getElementById('playBtn');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
-    const pauseBtn2 = document.getElementById('pauseBtn');
     const continueBtn = document.getElementById('continueBtn');
     const resumeBtn = document.getElementById('resumeBtn');
     const settingsBtn = document.getElementById('settingsBtn');
     const mainMenuBtn = document.getElementById('mainMenuBtn');
     const restartBtn = document.getElementById('restartBtn');
 
-    // Level buttons
     const levelBtns = document.querySelectorAll('.level-btn');
     const qualityBtns = document.querySelectorAll('.quality-btn');
     const soundToggles = [document.getElementById('soundToggle'), document.getElementById('soundToggle2')];
     const musicToggles = [document.getElementById('musicToggle'), document.getElementById('musicToggle2')];
 
-    // Controller
     const leftBtn = document.getElementById('leftBtn');
     const rightBtn = document.getElementById('rightBtn');
     const jumpBtn = document.getElementById('jumpBtn');
 
-    // Three.js
     let scene, camera, renderer;
     let playerGroup;
     let obstacles = [];
@@ -661,33 +628,28 @@
 
     const lanes = [-6, 0, 6];
     let currentLane = 1, targetX = lanes[currentLane];
-
-    // Jump physics
     let jumpVelocity = 0, onGround = true;
     const gravity = -0.035;
     const baseY = 3.6;
 
-    // Controller state
     let leftPressed = false, rightPressed = false, jumpPressed = false, lastButtonMoveTime = 0;
     const joints = { leftArm: null, rightArm: null, leftLeg: null, rightLeg: null };
 
-    // ===== INITIALIZATION =====
     initSettings();
     attachMenuEvents();
     updateBestScore();
+    initMenuScene();
 
     function initSettings() {
       const saved = JSON.parse(localStorage.getItem('gameSettings')) || {};
       state.soundEnabled = saved.sound !== false;
       state.musicEnabled = saved.music !== false;
       state.graphicsQuality = saved.quality || 'medium';
-
       updateToggleUI();
       updateQualityUI();
     }
 
     function attachMenuEvents() {
-      // Level selection
       levelBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           levelBtns.forEach(b => b.classList.remove('active'));
@@ -696,7 +658,6 @@
         });
       });
 
-      // Sound toggles
       soundToggles.forEach(toggle => {
         toggle.addEventListener('click', () => {
           state.soundEnabled = !state.soundEnabled;
@@ -705,7 +666,6 @@
         });
       });
 
-      // Music toggles
       musicToggles.forEach(toggle => {
         toggle.addEventListener('click', () => {
           state.musicEnabled = !state.musicEnabled;
@@ -714,19 +674,16 @@
         });
       });
 
-      // Quality selection
       qualityBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           qualityBtns.forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           state.graphicsQuality = btn.dataset.quality;
           saveSettings();
-          updateRendererQuality();
           playSound('click');
         });
       });
 
-      // Main buttons
       playBtn.addEventListener('click', startGame);
       fullscreenBtn.addEventListener('click', toggleFullscreen);
       pauseBtn.addEventListener('click', togglePause);
@@ -790,6 +747,7 @@
     function endGameToMenu() {
       state.running = false;
       state.paused = false;
+      state.inMenu = true;
       pauseMenuEl.classList.remove('active');
       settingsMenuEl.classList.remove('active');
       mainMenuEl.classList.add('active');
@@ -804,59 +762,41 @@
       bestScoreEl.textContent = `Best: ${state.bestScore}`;
     }
 
-    // ===== GAME INITIALIZATION =====
-    function init() {
+    function initMenuScene() {
       scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x667eea, 0.0045);
+      scene.background = new THREE.Color(0x1a1a2e);
 
       camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-      camera.position.set(0, 11, 26);
-      camera.lookAt(0, 4.5, 0);
+      camera.position.set(5, 8, 15);
+      camera.lookAt(0, 3, 0);
 
-      const rendererConfig = {
-        antialias: state.graphicsQuality === 'high',
-        alpha: true,
-      };
-      renderer = new THREE.WebGLRenderer(rendererConfig);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(state.graphicsQuality === 'high' ? window.devicePixelRatio : 1);
-      renderer.setClearColor(0x667eea, 0.1);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.shadowMap.enabled = true;
       container.appendChild(renderer.domElement);
 
-      // Lights
-      const ambient = new THREE.HemisphereLight(0xffffff, 0x444444, 0.85);
+      const ambient = new THREE.HemisphereLight(0xffffff, 0x444444, 0.9);
       scene.add(ambient);
-      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
-      dir.position.set(-5, 10, 5);
-      if (state.graphicsQuality === 'high') {
-        dir.castShadow = true;
-      }
+      const dir = new THREE.DirectionalLight(0xffffff, 1.0);
+      dir.position.set(5, 10, 5);
+      dir.castShadow = true;
       scene.add(dir);
 
-      // Ground
-      const groundGeo = new THREE.PlaneGeometry(80, 1000);
-      const groundMat = new THREE.MeshStandardMaterial({ color: 0xeedfc7 });
+      const groundGeo = new THREE.PlaneGeometry(80, 80);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x2a2a3e, roughness: 0.7 });
       const ground = new THREE.Mesh(groundGeo, groundMat);
       ground.rotation.x = -Math.PI / 2;
-      ground.position.z = -200;
       scene.add(ground);
 
-      // Player
       playerGroup = createStylizedHumanoidSmallBody();
-      playerGroup.position.set(targetX, baseY, 10);
+      playerGroup.position.set(0, baseY, 0);
       scene.add(playerGroup);
 
-      addSideWalls();
-      onWindowResize();
       window.addEventListener('resize', onWindowResize);
+      animateMenuLoop();
     }
 
-    function updateRendererQuality() {
-      if (!renderer) return;
-      renderer.setPixelRatio(state.graphicsQuality === 'high' ? window.devicePixelRatio : 1);
-    }
-
-    // ===== CREATE PLAYER =====
     function createStylizedHumanoidSmallBody() {
       const g = new THREE.Group();
 
@@ -865,18 +805,15 @@
       const matShirt = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
       const matPants = new THREE.MeshStandardMaterial({ color: 0x3aa7ff, roughness: 0.85 });
       const matLeather = new THREE.MeshStandardMaterial({ color: 0x4b2f1c, roughness: 0.7 });
-      const matBelt = new THREE.MeshStandardMaterial({ color: 0x2f2f2f, roughness: 0.6 });
       const matEye = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
       const matIris = new THREE.MeshStandardMaterial({ color: 0x5b3b2b, roughness: 0.3 });
       const matDark = new THREE.MeshStandardMaterial({ color: 0x2d2d2d, roughness: 0.6 });
 
-      // Torso
       const torsoGeo = new THREE.BoxGeometry(3.6, 5.2, 2.0);
       const torso = new THREE.Mesh(torsoGeo, matShirt);
       torso.position.y = 3.0;
       g.add(torso);
 
-      // Belt
       const belt = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 0.55, 20), matLeather);
       belt.rotation.z = Math.PI / 2;
       belt.position.y = 0.9;
@@ -885,12 +822,10 @@
       buckle.position.set(0, 0.9, 0.95);
       g.add(buckle);
 
-      // Hip
       const hip = new THREE.Object3D();
       hip.position.y = 0;
       g.add(hip);
 
-      // Legs
       const upperLegGeo = new THREE.CylinderGeometry(0.65, 0.72, 3.6, 12);
       const leftLegPivot = new THREE.Object3D();
       leftLegPivot.position.set(-0.75, -0.5, 0);
@@ -909,7 +844,6 @@
       joints.leftLeg = leftLegPivot;
       joints.rightLeg = rightLegPivot;
 
-      // Boots
       const bootGeo = new THREE.CylinderGeometry(0.9, 1.05, 1.6, 12);
       const leftBoot = new THREE.Mesh(bootGeo, matLeather);
       leftBoot.position.set(-0.75, -4.0, 0);
@@ -918,7 +852,6 @@
       rightBoot.position.x = 0.75;
       g.add(rightBoot);
 
-      // Arms
       const armPivotLeft = new THREE.Object3D();
       armPivotLeft.position.set(-2.2, 4.4, 0);
       const upperArmGeo = new THREE.CylinderGeometry(0.36, 0.42, 3.2, 10);
@@ -950,13 +883,11 @@
       joints.leftArm = armPivotLeft;
       joints.rightArm = armPivotRight;
 
-      // Head
       const head = new THREE.Mesh(new THREE.SphereGeometry(1.45, 24, 16), matSkin);
       head.position.set(0, 7.6, 0.12);
       head.scale.set(1.25, 1.25, 1.25);
       g.add(head);
 
-      // Ears
       const earGeo = new THREE.SphereGeometry(0.28, 12, 10);
       const leftEar = new THREE.Mesh(earGeo, matSkin);
       leftEar.position.set(-1.15, 7.3, 0.1);
@@ -966,7 +897,6 @@
       rightEar.position.x = 1.15;
       g.add(rightEar);
 
-      // Hair
       const hairCap = new THREE.Mesh(new THREE.SphereGeometry(1.5, 18, 12), matHair);
       hairCap.position.set(0, 8.0, 0.08);
       hairCap.scale.y = 0.82;
@@ -977,7 +907,6 @@
       hairFront.rotation.x = 0.25;
       g.add(hairFront);
 
-      // Eyes & features
       const eyeWhiteGeo = new THREE.SphereGeometry(0.24, 12, 10);
       const leftEye = new THREE.Mesh(eyeWhiteGeo, matEye);
       leftEye.scale.set(1, 0.9, 1);
@@ -1000,7 +929,6 @@
       leftIris.add(pupil.clone());
       rightIris.add(pupil.clone());
 
-      // Mouth
       const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.12), new THREE.MeshStandardMaterial({ color: 0xd08b7a }));
       mouth.position.set(0, 7.25, 1.02);
       g.add(mouth);
@@ -1009,7 +937,58 @@
       return g;
     }
 
-    // ===== SIDE WALLS =====
+    function animateMenuLoop() {
+      const animate = () => {
+        requestAnimationFrame(animate);
+        if (!state.inMenu || !playerGroup) return;
+
+        const t = Date.now() * 0.001;
+        playerGroup.rotation.y = Math.sin(t * 0.5) * 0.4;
+        playerGroup.position.y = baseY + Math.cos(t * 1.5) * 0.3;
+
+        const idleAngle = Math.sin(t * 1.2) * 0.15;
+        if (joints.leftArm) joints.leftArm.rotation.x = idleAngle;
+        if (joints.rightArm) joints.rightArm.rotation.x = -idleAngle;
+        if (joints.leftLeg) joints.leftLeg.rotation.x = -idleAngle * 0.5;
+        if (joints.rightLeg) joints.rightLeg.rotation.x = idleAngle * 0.5;
+
+        renderer.render(scene, camera);
+      };
+      animate();
+    }
+
+    function init() {
+      state.inMenu = false;
+      while(scene.children.length > 0) {
+        scene.remove(scene.children[0]);
+      }
+
+      scene.background = new THREE.Color(0x667eea);
+      scene.fog = new THREE.FogExp2(0x667eea, 0.0045);
+
+      camera.position.set(0, 11, 26);
+      camera.lookAt(0, 4.5, 0);
+
+      const ambient = new THREE.HemisphereLight(0xffffff, 0x444444, 0.85);
+      scene.add(ambient);
+      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+      dir.position.set(-5, 10, 5);
+      scene.add(dir);
+
+      const groundGeo = new THREE.PlaneGeometry(80, 1000);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0xeedfc7 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.z = -200;
+      scene.add(ground);
+
+      playerGroup = createStylizedHumanoidSmallBody();
+      playerGroup.position.set(targetX, baseY, 10);
+      scene.add(playerGroup);
+
+      addSideWalls();
+    }
+
     function addSideWalls() {
       const wallGeo = new THREE.BoxGeometry(6, 8, 1000);
       const wallMat = new THREE.MeshLambertMaterial({ color: 0xd9c9b0 });
@@ -1021,7 +1000,6 @@
       scene.add(right);
     }
 
-    // ===== INPUT HANDLING =====
     function attachGameEvents() {
       window.addEventListener('keydown', (e) => {
         if (!state.running) return;
@@ -1047,7 +1025,6 @@
         touchStartX = null;
       }, { passive: true });
 
-      // Controller buttons
       leftBtn.addEventListener('pointerdown', () => { leftPressed = true; handleControllerMove('left'); });
       leftBtn.addEventListener('pointerup', () => { leftPressed = false; });
       leftBtn.addEventListener('pointercancel', () => { leftPressed = false; });
@@ -1074,7 +1051,6 @@
     function moveRight() { currentLane = Math.min(lanes.length - 1, currentLane + 1); targetX = lanes[currentLane]; }
     function tryJump() { if (onGround) { jumpVelocity = 0.72; onGround = false; playSound('jump'); } }
 
-    // ===== GAME LOOP =====
     function startGame() {
       mainMenuEl.classList.remove('active');
       settingsMenuEl.classList.remove('active');
@@ -1084,11 +1060,9 @@
       document.getElementById('controller').classList.remove('hidden');
       gameOverPanel.classList.add('hidden');
 
-      // Update level display
       const levelNames = { easy: 'Easy', normal: 'Normal', hard: 'Hard', extreme: 'Extreme' };
       levelDisplayEl.textContent = `Level: ${levelNames[state.selectedLevel]}`;
 
-      // Apply level settings
       const config = levelConfigs[state.selectedLevel];
       spawnInterval = config.obstacleSpawn;
       obstacleSpeed = config.obstacleSpeed;
@@ -1111,7 +1085,6 @@
       scoreEl.textContent = 'Score: 0';
       currentLane = 1;
       targetX = lanes[currentLane];
-      playerGroup.position.set(targetX, baseY, 10);
       jumpVelocity = 0;
       onGround = true;
     }
@@ -1153,10 +1126,8 @@
         }
       }
 
-      // Lateral smoothing
       playerGroup.position.x += (targetX - playerGroup.position.x) * 0.2;
 
-      // Jump physics
       if (!onGround) {
         jumpVelocity += gravity * (dt / 16.67);
         playerGroup.position.y += jumpVelocity * (dt / 16.67);
@@ -1167,7 +1138,6 @@
         }
       }
 
-      // Update obstacles & collisions
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const o = obstacles[i];
         o.mesh.position.z += obstacleSpeed * (dt / 16.67) * 2.5;
@@ -1196,7 +1166,7 @@
       camera.position.x += (playerGroup.position.x - camera.position.x) * 0.05;
       camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.8, playerGroup.position.z - 10);
 
-      render();
+      renderer.render(scene, camera);
       requestAnimationFrame(loop);
     }
 
@@ -1227,7 +1197,6 @@
       saveSettings();
     }
 
-    function render() { renderer.render(scene, camera); }
     function onWindowResize() {
       if (!camera) return;
       const w = window.innerWidth, h = window.innerHeight;
@@ -1249,15 +1218,12 @@
       }
     }
 
-    // ===== SOUND =====
     function playSound(type) {
       if (!state.soundEnabled) return;
-      // Simple beep sounds using Web Audio API
       try {
         const audioContext = new (window.AudioContext || window.webkitAudioContext)();
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
-        
         oscillator.connect(gainNode);
         gainNode.connect(audioContext.destination);
         
@@ -1297,14 +1263,18 @@
             oscillator.start(audioContext.currentTime);
             oscillator.stop(audioContext.currentTime + 0.2);
             break;
+          case 'move':
+            oscillator.frequency.value = 400;
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.05);
+            break;
         }
-      } catch (e) {
-        // Silently fail if audio context unavailable
-      }
+      } catch (e) {}
     }
 
     window.addEventListener('resize', onWindowResize);
-    window.__runner = { scene, playerGroup, spawnObstacle, state };
   })();
   </script>
 </body>
